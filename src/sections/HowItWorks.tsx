@@ -38,7 +38,7 @@ export const HowItWorks: React.FC<HowItWorksProps> = () => {
     {
       icon: <ShieldCheck className="w-5 h-5 text-emerald-600" />,
       title: "100% Private & In-Browser",
-      desc: "All posture checks happen securely on your device without saving or uploading images."
+      desc: "Local browser scanning without saving or uploading images, fully aligned with Sri Lanka's PDPA No. 9 of 2022."
     },
     {
       icon: <Sparkles className="w-5 h-5 text-[#4A90E2]" />,

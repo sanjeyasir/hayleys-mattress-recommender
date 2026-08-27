@@ -11,17 +11,20 @@ import {
   ArrowRight,
   Users,
   Ruler,
-  Weight
+  Weight,
+  ShieldCheck
 } from 'lucide-react';
 
 interface AlgorithmExplainerModalProps {
   isOpen: boolean;
   onClose: () => void;
+  onOpenPrivacy?: () => void;
 }
 
 export const AlgorithmExplainerModal: React.FC<AlgorithmExplainerModalProps> = ({
   isOpen,
-  onClose
+  onClose,
+  onOpenPrivacy
 }) => {
   const [activeStep, setActiveStep] = useState<number>(1);
 
@@ -108,7 +111,8 @@ export const AlgorithmExplainerModal: React.FC<AlgorithmExplainerModalProps> = (
                 { id: 1, title: '1. Spine Mapping', icon: <Eye className="w-3.5 h-3.5" /> },
                 { id: 2, title: '2. Bilateral Asymmetry', icon: <Activity className="w-3.5 h-3.5" /> },
                 { id: 3, title: '3. Multi-Factor Formula', icon: <Calculator className="w-3.5 h-3.5" /> },
-                { id: 4, title: '4. Live Math Sandbox', icon: <Sliders className="w-3.5 h-3.5 text-gold-600" /> }
+                { id: 4, title: '4. Live Math Sandbox', icon: <Sliders className="w-3.5 h-3.5 text-gold-600" /> },
+                { id: 5, title: '5. Privacy & Ethics', icon: <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" /> }
               ].map((step) => (
                 <button
                   key={step.id}
@@ -480,10 +484,84 @@ export const AlgorithmExplainerModal: React.FC<AlgorithmExplainerModalProps> = (
                     </div>
                   </div>
 
-                </div>
               </div>
+            </div>
             )}
 
+            {/* STEP 5: PRIVACY & ETHICS (PDPA) */}
+            {activeStep === 5 && (
+              <div className="space-y-6 max-w-3xl">
+                <div>
+                  <span className="text-xs font-bold text-emerald-600 uppercase tracking-widest block">STAGE 05: ETHICAL COMPLIANCE & PRIVACY</span>
+                  <h3 className="text-2xl font-black text-slate-900 mt-1">
+                    Sri Lankan PDPA Compliance & Biometric Protection
+                  </h3>
+                  <p className="text-xs text-slate-600 font-light leading-relaxed mt-2">
+                    In compliance with the <strong>Personal Data Protection Act (PDPA), No. 9 of 2022 of Sri Lanka</strong>, Hayleys Mattresses enforces a strict <strong>zero-data retention, local edge-only processing framework</strong> for all optical biometrics.
+                  </p>
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+                  <div className="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm space-y-2">
+                    <div className="w-8 h-8 rounded-lg bg-emerald-50 border border-emerald-100 flex items-center justify-center text-emerald-750">
+                      <ShieldCheck className="w-4 h-4 text-emerald-600" />
+                    </div>
+                    <h4 className="text-sm font-bold text-slate-900">Sensitive Data Gatekeeping</h4>
+                    <p className="text-[11px] text-slate-500 font-light leading-relaxed">
+                      Biometric data is categorized as <strong>Sensitive Personal Data</strong> under Section 10 of the Sri Lankan PDPA. The application obtains explicit consent <em>before</em> initiating browser camera processes to satisfy this requirement fully.
+                    </p>
+                  </div>
+
+                  <div className="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm space-y-2">
+                    <div className="w-8 h-8 rounded-lg bg-indigo-50 border border-indigo-100 flex items-center justify-center text-indigo-750">
+                      <Eye className="w-4 h-4 text-indigo-600" />
+                    </div>
+                    <h4 className="text-sm font-bold text-slate-900">Client-Side Edge Computing</h4>
+                    <p className="text-[11px] text-slate-500 font-light leading-relaxed">
+                      All image pixels, live camera frame streams, and spline coordinate vectors are computed using MediaPipe <em>entirely inside your browser's sandboxed virtual memory</em>. No raw images or skeletal maps are sent across the web.
+                    </p>
+                  </div>
+                </div>
+
+                {/* Processing workflow diagram or info card */}
+                <div className="bg-slate-950 text-white rounded-3xl p-6 border border-slate-800 space-y-4">
+                  <h4 className="text-xs font-bold uppercase tracking-wider text-emerald-400">
+                    The Transient Biometric Lifecycle
+                  </h4>
+                  <div className="space-y-3.5 text-xs font-light text-slate-300">
+                    <div className="flex items-center gap-3">
+                      <div className="w-6 h-6 rounded-full bg-slate-900 border border-slate-800 flex items-center justify-center text-[10px] font-mono text-slate-400 shrink-0">1</div>
+                      <div>
+                        <strong>Browser Memory Frame Ingestion:</strong> Webcam reads frames into a local video element in real time.
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-3">
+                      <div className="w-6 h-6 rounded-full bg-slate-900 border border-slate-800 flex items-center justify-center text-[10px] font-mono text-slate-400 shrink-0">2</div>
+                      <div>
+                        <strong>In-Browser Landmarks Extraction:</strong> Neural model detects joint coordinates and maps spine alignment.
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-3">
+                      <div className="w-6 h-6 rounded-full bg-slate-900 border border-slate-800 flex items-center justify-center text-[10px] font-mono text-slate-400 shrink-0">3</div>
+                      <div>
+                        <strong>Immediate Purge & Disposal:</strong> Once math recommendation runs, the stream stops and memory frames are garbage-collected. Zero server footprint.
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                {onOpenPrivacy && (
+                  <div className="pt-2">
+                    <button
+                      onClick={onOpenPrivacy}
+                      className="px-4 py-2 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-850 rounded-xl text-xs font-bold transition-all cursor-pointer"
+                    >
+                      View Full PDPA Consent Document
+                    </button>
+                  </div>
+                )}
+              </div>
+            )}
           </div>
 
           {/* Modal Footer Controls */}
@@ -494,7 +572,7 @@ export const AlgorithmExplainerModal: React.FC<AlgorithmExplainerModalProps> = (
             </div>
 
             <div className="flex items-center gap-3">
-              {activeStep < 4 ? (
+              {activeStep < 5 ? (
                 <button
                   onClick={() => setActiveStep(activeStep + 1)}
                   className="px-4 py-2 rounded-xl bg-brand-600 hover:bg-brand-500 text-white font-bold transition-all flex items-center gap-1.5 cursor-pointer shadow-md"

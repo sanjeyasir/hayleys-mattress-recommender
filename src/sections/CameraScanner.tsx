@@ -16,7 +16,8 @@ import {
   Ruler, 
   Weight, 
   ArrowRight,
-  Edit3
+  Edit3,
+  Lock
 } from 'lucide-react';
 import type { UserPreferences } from '../types';
 import { CANONICAL_SKELETON_CONNECTIONS } from '../cv/mediaPipeAnalysis';
@@ -29,9 +30,10 @@ interface CameraScannerProps {
     postureMode?: 'neutral' | 'tilted' | 'curved',
     landmarks?: any[]
   ) => void;
+  onOpenPrivacy?: () => void;
 }
 
-export const CameraScanner: React.FC<CameraScannerProps> = ({ onCaptureCompleted }) => {
+export const CameraScanner: React.FC<CameraScannerProps> = ({ onCaptureCompleted, onOpenPrivacy }) => {
   const { poseLandmarker, isMediaPipeReady, loadingError } = useMediaPipe();
   const webcam = useWebcam();
   
@@ -39,6 +41,8 @@ export const CameraScanner: React.FC<CameraScannerProps> = ({ onCaptureCompleted
   const [isFlipped, setIsFlipped] = useState<boolean>(true);
   const [simulatorPosture, setSimulatorPosture] = useState<'neutral' | 'tilted' | 'curved'>('neutral');
   const [activeStep, setActiveStep] = useState<'preferences' | 'camera'>('preferences');
+  const [hasConsented, setHasConsented] = useState<boolean>(() => sessionStorage.getItem('hayleys_privacy_consent') === 'true');
+  const [consentChecked, setConsentChecked] = useState<boolean>(false);
 
   // User input preferences
   const [preferences, setPreferences] = useState<UserPreferences>({
@@ -369,10 +373,18 @@ export const CameraScanner: React.FC<CameraScannerProps> = ({ onCaptureCompleted
     };
   }, [useSimulator, webcam.isCameraActive, poseLandmarker, isMediaPipeReady, activeVideoRef]);
 
+  const handleAcceptConsent = async () => {
+    setHasConsented(true);
+    sessionStorage.setItem('hayleys_privacy_consent', 'true');
+    await webcam.startWebcam();
+  };
+
   const handleToggleSource = async (toLive: boolean) => {
     if (toLive) {
       setUseSimulator(false);
-      await webcam.startWebcam();
+      if (hasConsented) {
+        await webcam.startWebcam();
+      }
     } else {
       webcam.stopWebcam();
       setUseSimulator(true);
@@ -775,6 +787,78 @@ export const CameraScanner: React.FC<CameraScannerProps> = ({ onCaptureCompleted
                     </span>
                   </div>
                 </div>
+              ) : !hasConsented ? (
+                <div className="absolute inset-0 flex flex-col justify-between bg-slate-900/95 p-5 text-white z-20 overflow-y-auto">
+                  <div className="space-y-3.5 my-auto max-w-sm mx-auto text-center">
+                    <div className="w-10 h-10 rounded-full bg-brand-500/10 border border-brand-500/30 flex items-center justify-center text-brand-400 mx-auto">
+                      <Lock className="w-5 h-5 text-emerald-400" />
+                    </div>
+                    <div className="space-y-1">
+                      <h4 className="text-sm font-extrabold tracking-tight">Informed Consent & Privacy Notice</h4>
+                      <p className="text-[10px] text-slate-400 leading-normal">
+                        Sri Lanka Personal Data Protection Act (PDPA) No. 9 of 2022
+                      </p>
+                    </div>
+                    
+                    <div className="text-left bg-slate-950/50 border border-slate-800 p-3.5 rounded-xl space-y-2 text-[10px] text-slate-300 font-light">
+                      <p className="flex items-start gap-2">
+                        <span className="text-emerald-400 font-bold shrink-0">✓</span>
+                        <span><strong>Edge Biometrics:</strong> Calculations run locally inside your browser via MediaPipe.</span>
+                      </p>
+                      <p className="flex items-start gap-2">
+                        <span className="text-emerald-400 font-bold shrink-0">✓</span>
+                        <span><strong>Zero Uploads:</strong> No photos, feeds, or coordinates leave this device.</span>
+                      </p>
+                      <p className="flex items-start gap-2">
+                        <span className="text-emerald-400 font-bold shrink-0">✓</span>
+                        <span><strong>Revocable:</strong> Withdraw consent anytime by stopping camera or revoking permissions.</span>
+                      </p>
+                    </div>
+
+                    <label className="flex items-start gap-2.5 p-2 rounded-lg hover:bg-slate-800/40 cursor-pointer text-left">
+                      <input
+                        type="checkbox"
+                        checked={consentChecked}
+                        onChange={(e) => setConsentChecked(e.target.checked)}
+                        className="mt-0.5 accent-brand-500 w-3.5 h-3.5 shrink-0"
+                      />
+                      <span className="text-[10px] text-slate-300 font-light leading-snug">
+                        I explicitly consent to the local real-time processing of my posture landmarks for mattress matching.
+                      </span>
+                    </label>
+
+                    <div className="flex gap-2 pt-1">
+                      <button
+                        onClick={() => handleToggleSource(false)}
+                        className="flex-1 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold transition-all cursor-pointer"
+                      >
+                        Use Simulator
+                      </button>
+                      <button
+                        disabled={!consentChecked}
+                        onClick={handleAcceptConsent}
+                        className={`flex-1 py-2 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
+                          consentChecked
+                            ? 'bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-slate-950 shadow-md shadow-emerald-500/20'
+                            : 'bg-slate-800 text-slate-500 cursor-not-allowed'
+                        }`}
+                      >
+                        <Camera className="w-3.5 h-3.5" />
+                        <span>Start Camera</span>
+                      </button>
+                    </div>
+
+                    {onOpenPrivacy && (
+                      <button
+                        onClick={onOpenPrivacy}
+                        type="button"
+                        className="text-[10px] text-brand-400 hover:text-brand-300 underline cursor-pointer mt-1 block mx-auto font-medium"
+                      >
+                        Read Full Privacy Policy (PDPA)
+                      </button>
+                    )}
+                  </div>
+                </div>
               ) : (
                 <div className="absolute inset-0 flex items-center justify-center">
                   {webcam.permissionError ? (
@@ -859,6 +943,12 @@ export const CameraScanner: React.FC<CameraScannerProps> = ({ onCaptureCompleted
               {isMediaPipeReady && !isReadyToCapture && (
                 <div className="absolute left-0 w-full h-[2px] bg-gradient-to-r from-transparent via-brand-400 to-transparent shadow-lg shadow-brand-500/50 animate-scan pointer-events-none" />
               )}
+            </div>
+
+            {/* Viewfinder Footer Disclaimer */}
+            <div className="text-[10px] text-slate-400 font-light text-center -mt-2.5 pb-2 flex items-center justify-center gap-1.5">
+              <Lock className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
+              <span>Sri Lankan PDPA Compliant: Edge biometrics are processed locally and discarded immediately.</span>
             </div>
 
             {/* Bottom Controls Panel */}

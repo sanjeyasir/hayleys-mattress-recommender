@@ -14,11 +14,13 @@ interface SplashScreenProps {
   onStartAssessment: () => void;
   onOpenCatalogue: () => void;
   onOpenExplainer?: () => void;
+  onOpenPrivacy?: () => void;
 }
 
 export const SplashScreen: React.FC<SplashScreenProps> = ({
   onStartAssessment,
-  onOpenCatalogue
+  onOpenCatalogue,
+  onOpenPrivacy
 }) => {
   const [sleeperType, setSleeperType] = useState<'individual' | 'couple'>('individual');
   const [userName, setUserName] = useState<string>('');
@@ -156,6 +158,20 @@ export const SplashScreen: React.FC<SplashScreenProps> = ({
               <BookOpen className="w-4 h-4 text-brand-700" />
               <span>Explore Full Catalogue</span>
             </button>
+          </div>
+
+          {/* Privacy Note */}
+          <div className="text-[10px] text-slate-400 font-light leading-relaxed text-center pt-2 border-t border-slate-100/50">
+            Privacy Assurance: Biometric scanning runs 100% locally. We do not store or transmit raw camera feeds, in strict compliance with the Sri Lankan PDPA (Act No. 9 of 2022).{" "}
+            {onOpenPrivacy && (
+              <button
+                type="button"
+                onClick={onOpenPrivacy}
+                className="text-brand-700 font-bold underline hover:text-brand-850 cursor-pointer inline"
+              >
+                Read Consent Policy
+              </button>
+            )}
           </div>
         </form>
 

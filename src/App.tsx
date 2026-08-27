@@ -11,6 +11,7 @@ import Footer from './sections/Footer';
 import CatalogueViewerModal from './components/CatalogueViewerModal';
 import AlgorithmExplainerModal from './components/AlgorithmExplainerModal';
 import SplashScreen from './components/SplashScreen';
+import PrivacyConsentModal from './components/PrivacyConsentModal';
 
 import type { BodyProfile, RecommendationResult, Mattress } from './types';
 import type { UserPreferences } from './engine/recommendationEngine';
@@ -34,6 +35,7 @@ function App() {
   // Modals state
   const [isCatalogueOpen, setIsCatalogueOpen] = useState<boolean>(false);
   const [isExplainerOpen, setIsExplainerOpen] = useState<boolean>(false);
+  const [isPrivacyOpen, setIsPrivacyOpen] = useState<boolean>(false);
 
   // Smooth scroll handler to target elements
   const scrollToSection = (id: string) => {
@@ -140,6 +142,7 @@ function App() {
           }}
           onOpenCatalogue={() => setIsCatalogueOpen(true)}
           onOpenExplainer={() => setIsExplainerOpen(true)}
+          onOpenPrivacy={() => setIsPrivacyOpen(true)}
         />
       )}
 
@@ -167,7 +170,10 @@ function App() {
         {/* 3. Interactive Arena (Scanner / Loading / Results) */}
         <div id="scanner" className="scroll-mt-28">
           {flowState === 'idle' && (
-            <CameraScanner onCaptureCompleted={handleCaptureCompleted} />
+            <CameraScanner 
+              onCaptureCompleted={handleCaptureCompleted} 
+              onOpenPrivacy={() => setIsPrivacyOpen(true)}
+            />
           )}
 
           {flowState === 'analyzing' && capturedCanvas && preferences && (
@@ -211,6 +217,7 @@ function App() {
       <Footer 
         onOpenCatalogue={() => setIsCatalogueOpen(true)}
         onOpenExplainer={() => setIsExplainerOpen(true)}
+        onOpenPrivacy={() => setIsPrivacyOpen(true)}
       />
 
       {/* Interactive Catalogue Modal */}
@@ -223,6 +230,13 @@ function App() {
       <AlgorithmExplainerModal
         isOpen={isExplainerOpen}
         onClose={() => setIsExplainerOpen(false)}
+        onOpenPrivacy={() => setIsPrivacyOpen(true)}
+      />
+
+      {/* Privacy Policy & Informed Consent Modal */}
+      <PrivacyConsentModal
+        isOpen={isPrivacyOpen}
+        onClose={() => setIsPrivacyOpen(false)}
       />
     </div>
   );

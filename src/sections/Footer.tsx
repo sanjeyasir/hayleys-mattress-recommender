@@ -4,9 +4,10 @@ import { ShieldCheck, Heart, MapPin, Phone, Mail, FileText, BedDouble, Award } f
 interface FooterProps {
   onOpenCatalogue?: () => void;
   onOpenExplainer?: () => void;
+  onOpenPrivacy?: () => void;
 }
 
-export const Footer: React.FC<FooterProps> = ({ onOpenCatalogue }) => {
+export const Footer: React.FC<FooterProps> = ({ onOpenCatalogue, onOpenPrivacy }) => {
   return (
     <footer className="relative bg-[#0c2444] text-white pt-16 pb-12 overflow-hidden border-t border-[#194983]/50">
       {/* Linkcover theme background with gradient overlay */}
@@ -109,8 +110,26 @@ export const Footer: React.FC<FooterProps> = ({ onOpenCatalogue }) => {
 
       </div>
 
+      {/* PDPA Compliance Banner */}
+      <div className="relative z-10 max-w-7xl mx-auto px-6 py-4 mt-6 border-t border-white/10 text-[10px] sm:text-[11px] text-slate-300 font-light leading-relaxed flex flex-col md:flex-row justify-between items-start md:items-center gap-4 bg-white/5 rounded-2xl">
+        <div className="flex items-start gap-2.5">
+          <ShieldCheck className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
+          <span>
+            <strong>Sri Lankan PDPA Compliance:</strong> Posture biometric analysis runs entirely locally inside your browser via MediaPipe edge vision. We guarantee that zero camera streams or images are uploaded or stored. Fully aligned with the Personal Data Protection Act, No. 9 of 2022.
+          </span>
+        </div>
+        {onOpenPrivacy && (
+          <button
+            onClick={onOpenPrivacy}
+            className="text-[#4A90E2] font-bold hover:text-white transition-colors underline cursor-pointer shrink-0"
+          >
+            Informed Consent Agreement
+          </button>
+        )}
+      </div>
+
       {/* Copyright info */}
-      <div className="relative z-10 max-w-7xl mx-auto px-6 pt-8 flex flex-col sm:flex-row justify-between items-center text-[11px] text-slate-400 font-light gap-4">
+      <div className="relative z-10 max-w-7xl mx-auto px-6 pt-6 flex flex-col sm:flex-row justify-between items-center text-[11px] text-slate-400 font-light gap-4">
         <div>
           © {new Date().getFullYear()} Hayleys Fibre PLC. All Rights Reserved. www.hayleysmattress.com
         </div>
