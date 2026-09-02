@@ -12,6 +12,7 @@ import CatalogueViewerModal from './components/CatalogueViewerModal';
 import AlgorithmExplainerModal from './components/AlgorithmExplainerModal';
 import SplashScreen from './components/SplashScreen';
 import PrivacyConsentModal from './components/PrivacyConsentModal';
+import PWABadge from './components/PWABadge';
 
 import type { BodyProfile, RecommendationResult, Mattress } from './types';
 import type { UserPreferences } from './engine/recommendationEngine';
@@ -238,6 +239,9 @@ function App() {
         isOpen={isPrivacyOpen}
         onClose={() => setIsPrivacyOpen(false)}
       />
+
+      {/* PWA Update & Install Prompt Badge */}
+      <PWABadge />
     </div>
   );
 }
