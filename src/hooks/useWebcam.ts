@@ -2,6 +2,9 @@ import { useState, useEffect, useRef, useCallback } from 'react';
 
 export const useWebcam = () => {
   const videoRef = useRef<HTMLVideoElement | null>(null);
+  const streamRef = useRef<MediaStream | null>(null);
+  const isStartingRef = useRef<boolean>(false);
+  
   const [stream, setStream] = useState<MediaStream | null>(null);
   const [isCameraActive, setIsCameraActive] = useState<boolean>(false);
   const [permissionError, setPermissionError] = useState<string | null>(null);
@@ -11,6 +14,7 @@ export const useWebcam = () => {
   // Discover available video input devices
   const updateDevices = useCallback(async () => {
     try {
+      if (!navigator.mediaDevices?.enumerateDevices) return;
       const allDevices = await navigator.mediaDevices.enumerateDevices();
       const videoDevices = allDevices.filter(device => device.kind === 'videoinput');
       setDevices(videoDevices);
@@ -22,11 +26,28 @@ export const useWebcam = () => {
     }
   }, [selectedDeviceId]);
 
+  // Keep stream and videoRef in sync whenever either changes
+  useEffect(() => {
+    if (videoRef.current && stream) {
+      if (videoRef.current.srcObject !== stream) {
+        videoRef.current.srcObject = stream;
+      }
+      videoRef.current.play().catch(e => {
+        // Autoplay may be deferred until user interaction in some browsers
+        console.warn('Video play deferred or blocked:', e);
+      });
+    }
+  }, [stream]);
+
   // Start webcam stream
   const startWebcam = useCallback(async (deviceId?: string) => {
+    if (isStartingRef.current) return;
+    isStartingRef.current = true;
+
     // Stop any existing stream first
-    if (stream) {
-      stream.getTracks().forEach(track => track.stop());
+    if (streamRef.current) {
+      streamRef.current.getTracks().forEach(track => track.stop());
+      streamRef.current = null;
     }
 
     const targetDeviceId = deviceId || selectedDeviceId;
@@ -38,13 +59,18 @@ export const useWebcam = () => {
 
     try {
       setPermissionError(null);
+      if (!navigator.mediaDevices?.getUserMedia) {
+        throw new Error('Camera API (getUserMedia) not supported in this browser environment.');
+      }
+
       const mediaStream = await navigator.mediaDevices.getUserMedia(constraints);
+      streamRef.current = mediaStream;
       setStream(mediaStream);
       setIsCameraActive(true);
       
       if (videoRef.current) {
         videoRef.current.srcObject = mediaStream;
-        videoRef.current.play().catch(e => console.error("Error playing video:", e));
+        videoRef.current.play().catch(e => console.warn('Error initiating video play:', e));
       }
       
       // Update device list now that permissions are granted
@@ -53,24 +79,31 @@ export const useWebcam = () => {
       console.error('Error starting camera stream:', err);
       if (err.name === 'NotAllowedError' || err.name === 'PermissionDeniedError') {
         setPermissionError('Camera permission denied. Please allow camera access in your browser settings.');
+      } else if (err.name === 'NotFoundError' || err.name === 'DevicesNotFoundError') {
+        setPermissionError('No camera device detected. Please connect a webcam.');
       } else {
         setPermissionError(`Failed to access camera: ${err.message || 'Unknown error'}`);
       }
       setIsCameraActive(false);
+      setStream(null);
+      streamRef.current = null;
+    } finally {
+      isStartingRef.current = false;
     }
-  }, [selectedDeviceId, stream, updateDevices]);
+  }, [selectedDeviceId, updateDevices]);
 
   // Stop webcam stream
   const stopWebcam = useCallback(() => {
-    if (stream) {
-      stream.getTracks().forEach(track => track.stop());
-      setStream(null);
+    if (streamRef.current) {
+      streamRef.current.getTracks().forEach(track => track.stop());
+      streamRef.current = null;
     }
     if (videoRef.current) {
       videoRef.current.srcObject = null;
     }
+    setStream(null);
     setIsCameraActive(false);
-  }, [stream]);
+  }, []);
 
   // Capture canvas frame helper
   const captureFrame = useCallback((targetCanvas: HTMLCanvasElement): string | null => {
@@ -94,14 +127,16 @@ export const useWebcam = () => {
   // Cleanup on unmount
   useEffect(() => {
     return () => {
-      if (stream) {
-        stream.getTracks().forEach(track => track.stop());
+      if (streamRef.current) {
+        streamRef.current.getTracks().forEach(track => track.stop());
+        streamRef.current = null;
       }
     };
-  }, [stream]);
+  }, []);
 
   return {
     videoRef,
+    stream,
     isCameraActive,
     permissionError,
     devices,

@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import Button from './Button';
-import { BookOpen, BedDouble, Menu, X, Layers, Compass, Camera } from 'lucide-react';
+import { BookOpen, BedDouble, Menu, X, Layers, Compass, Camera, Smartphone } from 'lucide-react';
 
 interface HeaderProps {
   onStartAssessment: () => void;
@@ -86,6 +86,17 @@ export const Header: React.FC<HeaderProps> = ({
             </nav>
 
             <button
+              onClick={() => {
+                window.dispatchEvent(new CustomEvent('open-pwa-install'));
+              }}
+              className="hidden md:flex items-center gap-1.5 px-3 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200/80 text-xs font-bold transition-all cursor-pointer shrink-0"
+              title="Install Web App on Home Screen"
+            >
+              <Smartphone className="w-3.5 h-3.5 text-amber-600" />
+              <span>Install App</span>
+            </button>
+
+            <button
               onClick={onOpenCatalogue}
               className="hidden sm:flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200/80 text-slate-700 text-xs font-bold transition-all cursor-pointer shrink-0"
             >
@@ -148,6 +159,19 @@ export const Header: React.FC<HeaderProps> = ({
                 <span className="px-2 py-0.5 rounded-full bg-slate-100 text-slate-800 font-mono text-[10px]">
                   {compareCount} Models
                 </span>
+              </button>
+              <button
+                onClick={() => {
+                  setIsMobileMenuOpen(false);
+                  window.dispatchEvent(new CustomEvent('open-pwa-install'));
+                }}
+                className="text-left py-2.5 border-b border-slate-100 flex items-center justify-between text-amber-900 font-bold"
+              >
+                <div className="flex items-center gap-2">
+                  <Smartphone className="w-4 h-4 text-amber-600" />
+                  <span>Install App / Add to Home Screen</span>
+                </div>
+                <span className="px-1.5 py-0.5 rounded-md bg-amber-100 text-amber-800 text-[9px]">PWA</span>
               </button>
             </div>
 

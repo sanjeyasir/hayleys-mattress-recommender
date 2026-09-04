@@ -63,6 +63,7 @@ export interface BodyProfile {
 }
 
 export interface UserPreferences {
+  customerName?: string;
   sleepingPosition: 'Back Sleeper' | 'Side Sleeper' | 'Stomach Sleeper' | 'Combination Sleeper';
   heightRange: 'Petite (< 160cm / 5\'3")' | 'Average (160-175cm / 5\'3"-5\'9")' | 'Tall (175-190cm / 5\'9"-6\'3")' | 'Very Tall (> 190cm / 6\'3"+)';
   weightRange: 'Lightweight (< 55kg)' | 'Standard (55-75kg)' | 'Heavy (75-95kg)' | 'Extra Heavy (> 95kg)';

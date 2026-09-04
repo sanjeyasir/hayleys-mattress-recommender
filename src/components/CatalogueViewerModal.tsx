@@ -9,7 +9,8 @@ import {
   BedDouble,
   Ruler,
   Eye,
-  Maximize2
+  Maximize2,
+  ExternalLink
 } from 'lucide-react';
 import mattressesData from '../data/mattresses.json';
 import { getMattressAsset } from '../data/mattressAssets';
@@ -18,15 +19,15 @@ import type { Mattress } from '../types';
 interface CatalogueViewerModalProps {
   isOpen: boolean;
   onClose: () => void;
-  initialTab?: 'portfolio' | 'pdf' | 'sizes' | 'bases';
+  initialTab?: 'pdf' | 'portfolio' | 'sizes' | 'bases';
 }
 
 export const CatalogueViewerModal: React.FC<CatalogueViewerModalProps> = ({
   isOpen,
   onClose,
-  initialTab = 'portfolio'
+  initialTab = 'pdf'
 }) => {
-  const [activeTab, setActiveTab] = useState<'portfolio' | 'pdf' | 'sizes' | 'bases'>(initialTab);
+  const [activeTab, setActiveTab] = useState<'pdf' | 'portfolio' | 'sizes' | 'bases'>(initialTab);
   const [categoryFilter, setCategoryFilter] = useState<'All' | 'Spring' | 'Rubberized Coir' | 'Foam'>('All');
   const [selectedMattressDetail, setSelectedMattressDetail] = useState<Mattress | null>(null);
   const [imagePreview, setImagePreview] = useState<{ title: string; src: string } | null>(null);
@@ -76,24 +77,25 @@ export const CatalogueViewerModal: React.FC<CatalogueViewerModalProps> = ({
 
   return (
     <AnimatePresence>
-      <div className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 md:p-6 bg-slate-950/80 backdrop-blur-md">
+      <div className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 md:p-6 bg-slate-950/85 backdrop-blur-md">
         <motion.div
           initial={{ opacity: 0, scale: 0.96, y: 15 }}
           animate={{ opacity: 1, scale: 1, y: 0 }}
           exit={{ opacity: 0, scale: 0.96, y: 15 }}
+          transition={{ duration: 0.2 }}
           className="bg-white rounded-3xl w-full max-w-6xl h-[92vh] flex flex-col overflow-hidden shadow-2xl border border-slate-200"
         >
           {/* Top Modal Header */}
-          <div className="bg-[#0c2444] text-white px-6 py-4 flex items-center justify-between border-b border-[#194983]">
+          <div className="bg-[#0c2444] text-white px-5 sm:px-7 py-4 flex items-center justify-between border-b border-[#194983] shrink-0">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-[#4A90E2] to-[#194983] flex items-center justify-center text-white shadow-md">
-                <BedDouble className="w-5 h-5 text-white" />
+              <div className="w-10 h-10 rounded-2xl bg-gradient-to-br from-[#4A90E2] to-[#194983] flex items-center justify-center text-white shadow-md">
+                <BedDouble className="w-5 h-5 text-amber-300" />
               </div>
               <div>
                 <div className="flex items-center gap-2">
-                  <h3 className="text-base font-extrabold tracking-wide text-white">Hayleys Mattresses</h3>
-                  <span className="px-2 py-0.5 rounded-full bg-[#4A90E2]/20 text-[#4A90E2] text-[10px] font-bold border border-[#4A90E2]/30">
-                    Product Catalogue
+                  <h3 className="text-base font-black tracking-wide text-white">Hayleys Mattresses</h3>
+                  <span className="px-2.5 py-0.5 rounded-full bg-[#4A90E2]/20 text-sky-300 text-[10px] font-extrabold border border-[#4A90E2]/40 uppercase tracking-wider">
+                    Official Catalogue
                   </span>
                 </div>
                 <p className="text-[11px] text-slate-300 font-light">
@@ -102,84 +104,167 @@ export const CatalogueViewerModal: React.FC<CatalogueViewerModalProps> = ({
               </div>
             </div>
 
-            {/* Close Button */}
-            <button
-              onClick={onClose}
-              className="p-2 rounded-full hover:bg-white/10 text-slate-300 hover:text-white transition-all cursor-pointer"
-              title="Close Catalogue"
-            >
-              <X className="w-6 h-6" />
-            </button>
+            {/* Top Action Right */}
+            <div className="flex items-center gap-2 sm:gap-3">
+              <a
+                href="/mattress_catalogue.pdf"
+                download="Hayleys_Mattress_Catalogue.pdf"
+                className="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-gradient-to-r from-amber-400 to-amber-500 hover:from-amber-300 hover:to-amber-400 text-slate-950 text-xs font-bold transition-all shadow-md cursor-pointer"
+              >
+                <Download className="w-3.5 h-3.5" />
+                <span>Download PDF (2.0 MB)</span>
+              </a>
+
+              <button
+                onClick={onClose}
+                className="p-2 rounded-full hover:bg-white/10 text-slate-300 hover:text-white transition-all cursor-pointer"
+                title="Close Catalogue"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
           </div>
 
-          {/* Navigation Subheader Tabs */}
-          <div className="bg-slate-100/90 border-b border-slate-200 px-4 sm:px-6 py-2 flex items-center justify-between gap-3 overflow-x-auto">
-            <div className="flex items-center gap-1.5 sm:gap-2 flex-nowrap shrink-0">
+          {/* Clean Segmented Navigation Pill Bar */}
+          <div className="bg-slate-900 border-b border-slate-800 px-4 sm:px-6 py-2.5 flex items-center justify-between gap-3 overflow-x-auto shrink-0">
+            <div className="flex items-center gap-2 flex-nowrap shrink-0">
               <button
-                onClick={() => setActiveTab('portfolio')}
-                className={`px-3.5 sm:px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 sm:gap-2 shrink-0 cursor-pointer ${
-                  activeTab === 'portfolio'
-                    ? 'bg-[#194983] text-white shadow-sm'
-                    : 'text-slate-600 hover:bg-slate-200/70'
+                onClick={() => setActiveTab('pdf')}
+                className={`px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2 shrink-0 cursor-pointer ${
+                  activeTab === 'pdf'
+                    ? 'bg-[#194983] text-white shadow-md ring-1 ring-white/20'
+                    : 'text-slate-400 hover:text-white hover:bg-slate-800'
                 }`}
               >
-                <Layers className="w-4 h-4" /> All Mattresses ({mattresses.length})
+                <FileText className="w-4 h-4 text-amber-400" />
+                <span>PDF Catalogue</span>
+              </button>
+
+              <button
+                onClick={() => setActiveTab('portfolio')}
+                className={`px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2 shrink-0 cursor-pointer ${
+                  activeTab === 'portfolio'
+                    ? 'bg-[#194983] text-white shadow-md ring-1 ring-white/20'
+                    : 'text-slate-400 hover:text-white hover:bg-slate-800'
+                }`}
+              >
+                <Layers className="w-4 h-4 text-sky-400" />
+                <span>Mattress Specs ({mattresses.length})</span>
               </button>
 
               <button
                 onClick={() => setActiveTab('sizes')}
-                className={`px-3.5 sm:px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 sm:gap-2 shrink-0 cursor-pointer ${
+                className={`px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2 shrink-0 cursor-pointer ${
                   activeTab === 'sizes'
-                    ? 'bg-[#194983] text-white shadow-sm'
-                    : 'text-slate-600 hover:bg-slate-200/70'
+                    ? 'bg-[#194983] text-white shadow-md ring-1 ring-white/20'
+                    : 'text-slate-400 hover:text-white hover:bg-slate-800'
                 }`}
               >
-                <Ruler className="w-4 h-4 text-[#4A90E2]" /> Sizes & Dimensions
+                <Ruler className="w-4 h-4 text-indigo-400" />
+                <span>Sizes & Dimensions</span>
               </button>
 
               <button
                 onClick={() => setActiveTab('bases')}
-                className={`px-3.5 sm:px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 sm:gap-2 shrink-0 cursor-pointer ${
+                className={`px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2 shrink-0 cursor-pointer ${
                   activeTab === 'bases'
-                    ? 'bg-[#194983] text-white shadow-sm'
-                    : 'text-slate-600 hover:bg-slate-200/70'
+                    ? 'bg-[#194983] text-white shadow-md ring-1 ring-white/20'
+                    : 'text-slate-400 hover:text-white hover:bg-slate-800'
                 }`}
               >
-                <BedDouble className="w-4 h-4 text-emerald-600" /> Bed Bases & Divans
-              </button>
-
-              <button
-                onClick={() => setActiveTab('pdf')}
-                className={`px-3.5 sm:px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 sm:gap-2 shrink-0 cursor-pointer ${
-                  activeTab === 'pdf'
-                    ? 'bg-[#194983] text-white shadow-sm'
-                    : 'text-slate-600 hover:bg-slate-200/70'
-                }`}
-              >
-                <FileText className="w-4 h-4 text-rose-500" /> PDF Catalogue
+                <BedDouble className="w-4 h-4 text-emerald-400" />
+                <span>Bed Bases & Divans</span>
               </button>
             </div>
 
-            {/* Direct PDF actions */}
-            <div className="flex items-center gap-2">
+            {/* Fullscreen external view link */}
+            <div className="hidden md:flex items-center gap-2">
               <a
                 href="/mattress_catalogue.pdf"
-                download="Hayleys_Mattress_Catalogue.pdf"
-                className="px-3 py-1.5 rounded-lg bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 text-xs font-semibold flex items-center gap-1.5 shadow-xs transition-all"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white text-xs font-semibold flex items-center gap-1.5 transition-all"
               >
-                <Download className="w-3.5 h-3.5 text-[#194983]" /> Download PDF
+                <ExternalLink className="w-3.5 h-3.5" />
+                <span>Open in New Tab</span>
               </a>
             </div>
           </div>
 
           {/* Modal Main Content Body */}
           <div className="flex-grow overflow-y-auto p-4 sm:p-6 bg-slate-50">
-            {/* TAB 1: PRODUCT PORTFOLIO WITH IMAGES & CROSS SECTIONS */}
+            
+            {/* TAB 1: OFFICIAL PDF CATALOGUE VIEWER (VISIBLE & INTERACTIVE) */}
+            {activeTab === 'pdf' && (
+              <div className="w-full h-full min-h-[600px] flex flex-col rounded-2xl overflow-hidden border border-slate-200 bg-white shadow-sm space-y-0">
+                {/* PDF Top Action Strip */}
+                <div className="p-3.5 bg-slate-900 text-white flex flex-wrap items-center justify-between gap-3 border-b border-slate-800">
+                  <div className="flex items-center gap-2">
+                    <FileText className="w-4 h-4 text-amber-400" />
+                    <span className="text-xs font-bold">Official Hayleys Mattresses Brochure Document</span>
+                  </div>
+
+                  <div className="flex items-center gap-2">
+                    <a
+                      href="/mattress_catalogue.pdf"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="px-3 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold flex items-center gap-1.5 transition-all"
+                    >
+                      <ExternalLink className="w-3 h-3 text-sky-400" />
+                      <span>Full Screen</span>
+                    </a>
+                    <a
+                      href="/mattress_catalogue.pdf"
+                      download="Hayleys_Mattress_Catalogue.pdf"
+                      className="px-3 py-1 rounded-lg bg-gradient-to-r from-amber-400 to-amber-500 hover:from-amber-300 hover:to-amber-400 text-slate-950 text-xs font-bold flex items-center gap-1.5 transition-all shadow-xs"
+                    >
+                      <Download className="w-3 h-3" />
+                      <span>Download PDF</span>
+                    </a>
+                  </div>
+                </div>
+
+                {/* Embedded PDF Object / Iframe Viewer */}
+                <div className="relative flex-grow min-h-[550px] w-full bg-slate-100 flex items-center justify-center">
+                  <object
+                    data="/mattress_catalogue.pdf#toolbar=1&navpanes=1&scrollbar=1"
+                    type="application/pdf"
+                    className="w-full h-full min-h-[580px] border-0"
+                  >
+                    <iframe
+                      src="/mattress_catalogue.pdf#toolbar=1"
+                      className="w-full h-full min-h-[580px] border-0"
+                      title="Hayleys Mattress Catalogue PDF"
+                    >
+                      <div className="p-10 text-center space-y-4 max-w-md mx-auto">
+                        <FileText className="w-12 h-12 text-[#194983] mx-auto" />
+                        <h4 className="text-base font-bold text-slate-900">Hayleys Mattress Product Catalogue</h4>
+                        <p className="text-xs text-slate-500 font-light">
+                          Click below to open or download the complete official brochure.
+                        </p>
+                        <a
+                          href="/mattress_catalogue.pdf"
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#194983] text-white font-bold text-xs shadow-md"
+                        >
+                          <ExternalLink className="w-4 h-4" />
+                          <span>View Official PDF in Browser</span>
+                        </a>
+                      </div>
+                    </iframe>
+                  </object>
+                </div>
+              </div>
+            )}
+
+            {/* TAB 2: PRODUCT PORTFOLIO WITH IMAGES & CROSS SECTIONS */}
             {activeTab === 'portfolio' && (
               <div className="space-y-6">
                 {/* Category Selector Chips */}
-                <div className="flex flex-wrap items-center justify-between gap-4 pb-2 border-b border-slate-200">
-                  <div className="flex gap-2">
+                <div className="flex flex-wrap items-center justify-between gap-4 pb-3 border-b border-slate-200">
+                  <div className="flex flex-wrap gap-2">
                     {(['All', 'Spring', 'Rubberized Coir', 'Foam'] as const).map((cat) => (
                       <button
                         key={cat}
@@ -214,11 +299,11 @@ export const CatalogueViewerModal: React.FC<CatalogueViewerModalProps> = ({
                       >
                         <div>
                           {/* Image Container with View Switcher */}
-                          <div className="relative aspect-[16/10] bg-slate-100 overflow-hidden border-b border-slate-100">
+                          <div className="relative aspect-[16/10] bg-slate-900/5 overflow-hidden border-b border-slate-100 flex items-center justify-center p-2">
                             <img
                               src={displayImage}
                               alt={mattress.name}
-                              className="w-full h-full object-cover object-center group-hover:scale-103 transition-transform duration-300"
+                              className="w-full h-full object-contain group-hover:scale-103 transition-transform duration-300"
                             />
 
                             {/* View Switcher Overlay Pills */}
@@ -331,7 +416,7 @@ export const CatalogueViewerModal: React.FC<CatalogueViewerModalProps> = ({
               </div>
             )}
 
-            {/* TAB 2: SIZES & DIMENSIONS */}
+            {/* TAB 3: SIZES & DIMENSIONS */}
             {activeTab === 'sizes' && (
               <div className="space-y-6 max-w-4xl mx-auto">
                 <div className="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-6">
@@ -364,7 +449,7 @@ export const CatalogueViewerModal: React.FC<CatalogueViewerModalProps> = ({
               </div>
             )}
 
-            {/* TAB 3: BED BASES & FRAMES */}
+            {/* TAB 4: BED BASES & FRAMES */}
             {activeTab === 'bases' && (
               <div className="space-y-6 max-w-4xl mx-auto">
                 <div className="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-6">
@@ -397,27 +482,6 @@ export const CatalogueViewerModal: React.FC<CatalogueViewerModalProps> = ({
                 </div>
               </div>
             )}
-
-            {/* TAB 4: EMBEDDED PDF VIEWER */}
-            {activeTab === 'pdf' && (
-              <div className="w-full h-full min-h-[600px] flex flex-col rounded-2xl overflow-hidden border border-slate-200 bg-white">
-                <div className="p-4 bg-slate-100 flex items-center justify-between border-b border-slate-200">
-                  <span className="text-xs font-bold text-slate-700">Official Hayleys Mattresses PDF Document</span>
-                  <a
-                    href="/mattress_catalogue.pdf"
-                    download="Hayleys_Mattress_Catalogue.pdf"
-                    className="px-3 py-1 rounded-lg bg-[#194983] text-white text-xs font-bold hover:bg-[#133867] transition-all"
-                  >
-                    Download PDF File
-                  </a>
-                </div>
-                <iframe
-                  src="/mattress_catalogue.pdf"
-                  className="w-full flex-grow min-h-[550px] border-0"
-                  title="Hayleys Mattress Catalogue PDF"
-                />
-              </div>
-            )}
           </div>
 
           {/* MATTRESS DETAIL SLIDEOUT MODAL */}
@@ -441,14 +505,14 @@ export const CatalogueViewerModal: React.FC<CatalogueViewerModalProps> = ({
                     const assets = getMattressAsset(selectedMattressDetail.id);
                     return (
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                        <div className="aspect-[4/3] rounded-2xl overflow-hidden bg-slate-100 border border-slate-200 relative">
-                          <img src={assets.photo} alt={selectedMattressDetail.name} className="w-full h-full object-cover" />
+                        <div className="aspect-[4/3] rounded-2xl overflow-hidden bg-slate-900/5 border border-slate-200 relative flex items-center justify-center p-2">
+                          <img src={assets.photo} alt={selectedMattressDetail.name} className="w-full h-full object-contain" />
                           <span className="absolute bottom-2 left-2 px-2.5 py-0.5 rounded-md bg-black/60 text-white text-[10px] font-bold">
                             Exterior View
                           </span>
                         </div>
-                        <div className="aspect-[4/3] rounded-2xl overflow-hidden bg-slate-100 border border-slate-200 relative">
-                          <img src={assets.crossSection} alt={`${selectedMattressDetail.name} Layers`} className="w-full h-full object-cover" />
+                        <div className="aspect-[4/3] rounded-2xl overflow-hidden bg-slate-900/5 border border-slate-200 relative flex items-center justify-center p-2">
+                          <img src={assets.crossSection} alt={`${selectedMattressDetail.name} Layers`} className="w-full h-full object-contain" />
                           <span className="absolute bottom-2 left-2 px-2.5 py-0.5 rounded-md bg-black/60 text-white text-[10px] font-bold">
                             Internal Cross Section
                           </span>
@@ -506,8 +570,8 @@ export const CatalogueViewerModal: React.FC<CatalogueViewerModalProps> = ({
           {/* IMAGE PREVIEW MODAL */}
           {imagePreview && (
             <div className="fixed inset-0 z-70 flex items-center justify-center p-4 bg-slate-950/85 backdrop-blur-md">
-              <div className="relative max-w-4xl w-full bg-slate-900 rounded-3xl p-4 space-y-3 shadow-2xl border border-slate-800">
-                <div className="flex justify-between items-center text-white px-2">
+              <div className="relative max-w-4xl w-full bg-slate-900 rounded-3xl p-4 space-y-3 shadow-2xl border border-slate-800 max-h-[90vh] flex flex-col">
+                <div className="flex justify-between items-center text-white px-2 shrink-0">
                   <span className="text-sm font-bold">{imagePreview.title}</span>
                   <button
                     onClick={() => setImagePreview(null)}
@@ -516,8 +580,8 @@ export const CatalogueViewerModal: React.FC<CatalogueViewerModalProps> = ({
                     <X className="w-5 h-5" />
                   </button>
                 </div>
-                <div className="rounded-2xl overflow-hidden max-h-[75vh] flex items-center justify-center bg-black">
-                  <img src={imagePreview.src} alt={imagePreview.title} className="max-w-full max-h-[75vh] object-contain" />
+                <div className="rounded-2xl overflow-y-auto max-h-[78vh] flex items-center justify-center bg-black p-2">
+                  <img src={imagePreview.src} alt={imagePreview.title} className="max-w-full max-h-[75vh] w-auto h-auto object-contain" />
                 </div>
               </div>
             </div>

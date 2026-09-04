@@ -25,6 +25,7 @@ interface RecommendationsProps {
   bodyProfile: BodyProfile;
   recommendations: RecommendationResult[];
   debugCanvasUrl: string;
+  customerName?: string;
   onReset: () => void;
   onAddToCompare: (mattress: Mattress) => void;
   compareList: Mattress[];
@@ -36,6 +37,7 @@ export const Recommendations: React.FC<RecommendationsProps> = ({
   bodyProfile,
   recommendations,
   debugCanvasUrl,
+  customerName,
   onReset,
   onAddToCompare,
   compareList,
@@ -63,6 +65,29 @@ export const Recommendations: React.FC<RecommendationsProps> = ({
     }
   };
 
+  const getPressureBadgeClass = (status: string) => {
+    switch (status) {
+      case 'high-pressure': return 'bg-rose-50 text-rose-700 border-rose-200';
+      case 'moderate': return 'bg-amber-50 text-amber-700 border-amber-200';
+      default: return 'bg-emerald-50 text-emerald-700 border-emerald-200';
+    }
+  };
+
+  const getPressureLabel = (status: string) => {
+    switch (status) {
+      case 'high-pressure': return 'High Load';
+      case 'moderate': return 'Moderate';
+      default: return 'Optimal';
+    }
+  };
+
+  const firmnessScore = bodyProfile.calculatedFirmnessScore || 6.5;
+  const firmnessCategory = firmnessScore >= 7 
+    ? 'Firm / Orthopaedic' 
+    : firmnessScore >= 5 
+      ? 'Medium-Firm' 
+      : 'Plush / Cushioning';
+
   return (
     <section id="results" className="bg-slate-50 py-16 sm:py-20 border-b border-slate-200 scroll-mt-28">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 space-y-12">
@@ -72,7 +97,7 @@ export const Recommendations: React.FC<RecommendationsProps> = ({
           <div className="space-y-3">
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#194983]/10 text-[#194983] text-xs font-bold uppercase tracking-wider">
               <Sparkles className="w-4 h-4 text-[#4A90E2]" />
-              Your Personalized Sleep Prescription
+              {customerName ? `Personalized Sleep Prescription for ${customerName}` : 'Your Personalized Sleep Prescription'}
             </div>
             <h2 className="text-2xl sm:text-4xl font-black text-slate-950 tracking-tight">
               Recommended Hayleys Mattresses
@@ -87,7 +112,7 @@ export const Recommendations: React.FC<RecommendationsProps> = ({
               variant="outline"
               size="sm"
               onClick={() => setIsReportModalOpen(true)}
-              className="flex items-center gap-2 text-xs border-slate-300"
+              className="flex items-center gap-2 text-xs border-slate-300 shadow-xs hover:border-[#194983]"
             >
               <Download className="w-4 h-4 text-[#194983]" />
               <span>Download Sleep Report</span>
@@ -104,19 +129,24 @@ export const Recommendations: React.FC<RecommendationsProps> = ({
         </div>
 
         {/* Top Summary Banner: Posture & Biometric Indicators */}
-        <div className="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-sm grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+        <div className="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-sm grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
           
           {/* Posture Metrics Breakdown */}
-          <div className="lg:col-span-7 space-y-5">
-            <div>
-              <span className="text-[11px] font-bold text-[#194983] uppercase tracking-wider block">
-                Biometric Summary
-              </span>
-              <h3 className="text-lg sm:text-xl font-black text-slate-900 mt-0.5">
-                Target Firmness Score: <span className="text-[#194983]">{(bodyProfile.calculatedFirmnessScore || 6.5).toFixed(1)} / 10</span>
+          <div className="lg:col-span-7 space-y-6">
+            <div className="p-5 rounded-2xl bg-gradient-to-r from-blue-50/80 via-indigo-50/40 to-slate-50 border border-blue-100 space-y-2">
+              <div className="flex items-center justify-between flex-wrap gap-2">
+                <span className="text-[11px] font-black text-[#194983] uppercase tracking-wider block">
+                  Biometric Summary
+                </span>
+                <span className="px-2.5 py-0.5 rounded-full bg-[#194983] text-white text-[10px] font-bold">
+                  Target: {firmnessCategory}
+                </span>
+              </div>
+              <h3 className="text-xl sm:text-2xl font-black text-slate-900">
+                Target Firmness Score: <span className="text-[#194983]">{firmnessScore.toFixed(1)} / 10</span>
               </h3>
-              <p className="text-xs text-slate-500 font-light mt-1">
-                Your posture profile benefits most from a <strong className="text-slate-800 font-semibold">{bodyProfile.calculatedFirmnessScore >= 7 ? 'Firm / Orthopaedic' : bodyProfile.calculatedFirmnessScore >= 5 ? 'Medium-Firm' : 'Plush / Cushioning'}</strong> sleeping surface.
+              <p className="text-xs sm:text-sm text-slate-600 font-light leading-relaxed">
+                Your posture profile benefits most from a <strong className="text-slate-900 font-bold">{firmnessCategory}</strong> sleeping surface.
               </p>
             </div>
 
@@ -144,24 +174,57 @@ export const Recommendations: React.FC<RecommendationsProps> = ({
               </div>
             </div>
 
-            {/* 5-Zone Pressure Distribution Bar */}
+            {/* 5-Zone Pressure Distribution: Full text wrapping and detailed outcomes */}
             {bodyProfile.pressureZones && bodyProfile.pressureZones.length > 0 && (
-              <div className="space-y-2 pt-2 border-t border-slate-100">
-                <div className="flex justify-between items-center text-xs">
-                  <span className="font-bold text-slate-700">5-Zone Body Weight Distribution:</span>
-                  <span className="text-[11px] text-slate-400 font-light">Calculated load points</span>
+              <div className="space-y-3 pt-4 border-t border-slate-100">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1">
+                  <div>
+                    <h4 className="text-xs font-black text-slate-900 uppercase tracking-wider">
+                      5-Zone Body Weight Distribution
+                    </h4>
+                    <span className="text-[11px] text-slate-500 font-light block">
+                      Calculated ergonomic load points and biomechanical support outcomes
+                    </span>
+                  </div>
+                  <span className="text-[10px] font-bold text-[#194983] bg-blue-50 border border-blue-200/60 px-2.5 py-0.5 rounded-md self-start sm:self-auto">
+                    Full Anatomical Analysis
+                  </span>
                 </div>
 
-                <div className="grid grid-cols-5 gap-1.5 text-center">
-                  {bodyProfile.pressureZones.map((zone) => (
-                    <div key={zone.name} className="p-2 rounded-xl bg-slate-50 border border-slate-200/80">
-                      <span className="text-[9px] text-slate-400 uppercase font-bold block truncate">{zone.name}</span>
-                      <span className="text-xs font-black text-slate-800 block mt-0.5">{zone.loadPercentage}%</span>
-                      <div className="w-full bg-slate-200 h-1.5 rounded-full mt-1 overflow-hidden">
-                        <div
-                          className={`h-full ${getPressureColor(zone.status)}`}
-                          style={{ width: `${Math.min(zone.loadPercentage * 3, 100)}%` }}
-                        />
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5">
+                  {bodyProfile.pressureZones.map((zone, idx) => (
+                    <div 
+                      key={zone.name} 
+                      className="p-3 rounded-2xl bg-slate-50 border border-slate-200/90 flex flex-col justify-between space-y-2 hover:bg-slate-100/70 transition-colors"
+                    >
+                      <div className="space-y-1">
+                        <div className="flex items-start justify-between gap-1">
+                          <span className="text-[9px] font-mono font-bold text-slate-400 uppercase">Zone {idx + 1}</span>
+                          <span className={`text-[9px] font-bold px-1.5 py-0.2 rounded-md border shrink-0 ${getPressureBadgeClass(zone.status)}`}>
+                            {getPressureLabel(zone.status)}
+                          </span>
+                        </div>
+                        <h5 className="text-[11px] font-bold text-slate-900 leading-snug break-words">
+                          {zone.name}
+                        </h5>
+                      </div>
+
+                      <div className="space-y-1.5 pt-1">
+                        <div className="flex items-baseline justify-between text-xs">
+                          <span className="text-[10px] text-slate-500 font-medium">Load:</span>
+                          <span className="text-sm font-black text-[#194983]">{zone.loadPercentage}%</span>
+                        </div>
+                        <div className="w-full bg-slate-200 h-2 rounded-full overflow-hidden">
+                          <div
+                            className={`h-full ${getPressureColor(zone.status)} rounded-full transition-all duration-500`}
+                            style={{ width: `${Math.min(zone.loadPercentage * 2.8, 100)}%` }}
+                          />
+                        </div>
+                        {zone.description && (
+                          <p className="text-[10px] text-slate-500 font-light leading-tight pt-1 break-words">
+                            {zone.description}
+                          </p>
+                        )}
                       </div>
                     </div>
                   ))}
@@ -175,6 +238,9 @@ export const Recommendations: React.FC<RecommendationsProps> = ({
             <div className="flex justify-between items-center">
               <span className="text-[11px] font-bold text-[#4A90E2] uppercase tracking-wider">
                 Posture Model
+              </span>
+              <span className="text-[10px] px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 font-mono">
+                2D Optical Plumb
               </span>
             </div>
 
@@ -628,6 +694,8 @@ export const Recommendations: React.FC<RecommendationsProps> = ({
           onClose={() => setIsReportModalOpen(false)}
           bodyProfile={bodyProfile}
           recommendations={recommendations}
+          debugCanvasUrl={debugCanvasUrl}
+          customerName={customerName}
         />
 
         {/* SCIENTIFIC DERIVATION CALCULATION MODAL */}
