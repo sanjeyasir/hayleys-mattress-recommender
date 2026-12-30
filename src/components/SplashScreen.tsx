@@ -65,9 +65,8 @@ export const SplashScreen: React.FC<SplashScreenProps> = ({
 
         {/* Welcome Text */}
         <div className="space-y-1.5">
-          <h2 className="text-2xl sm:text-3xl font-black text-slate-950 tracking-tight leading-tight">
-            Good Sleep, <br />
-            <span className="text-brand-700">Healthy Life.</span>
+          <h2 className="text-xl sm:text-3xl font-black text-brand-700 tracking-tight leading-tight whitespace-nowrap">
+            Good Sleep, Healthy Life.
           </h2>
           <p className="text-xs sm:text-sm text-slate-500 font-light leading-relaxed">
             Find your ideal Hayleys mattress matched to your posture, comfort feel, and spinal alignment requirements.
