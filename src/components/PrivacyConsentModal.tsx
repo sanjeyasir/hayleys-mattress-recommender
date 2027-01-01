@@ -133,17 +133,25 @@ export const PrivacyConsentModal: React.FC<PrivacyConsentModalProps> = ({ isOpen
             </div>
 
             {/* Official Contact Info */}
-            <div className="pt-4 border-t border-slate-200 space-y-1.5 text-[11px] text-slate-500 font-light">
-              <div className="flex items-center gap-1.5 font-bold text-slate-700">
-                <FileText className="w-3.5 h-3.5" /> Data Protection Contact
+            <div className="pt-4 border-t border-slate-200 space-y-2.5 text-[11px] text-slate-600 font-light">
+              <div className="flex items-center gap-1.5 font-bold text-slate-800 text-xs">
+                <FileText className="w-3.5 h-3.5 text-brand-700" /> Contact our Data Protection Officer
               </div>
               <p>
-                For questions regarding biometrics processing, PDPA legal compliance, or privacy standards at Hayleys Fibre PLC, please contact our Data Governance lead:
+                If you have any questions, concerns, or wish to exercise your rights, please contact:
               </p>
-              <p className="font-mono text-[10px]">
-                Email: <a href="mailto:mattress.shop@hayleysfibre.com" className="text-brand-700 underline font-semibold hover:text-brand-850">mattress.shop@hayleysfibre.com</a>
-                <br />
-                Address: Hayleys Fibre PLC, No. 400, Deans Road, Colombo 10, Sri Lanka
+              <div className="p-3.5 rounded-xl bg-white border border-slate-200 space-y-1 text-xs text-slate-700">
+                <div className="font-bold text-slate-900">Data Protection Officer</div>
+                <div>Hayleys PLC</div>
+                <div>No. 400, Deans Road, Colombo 10, Sri Lanka</div>
+                <div className="pt-1">
+                  <a href="mailto:dpo@hayleys.com" className="text-brand-700 underline font-semibold hover:text-brand-850">
+                    dpo@hayleys.com
+                  </a>
+                </div>
+              </div>
+              <p className="text-[11px] text-slate-500 italic leading-relaxed pt-1">
+                Your trust matters deeply to us. This commitment to privacy reflects our identity as a responsible corporate citizen, that values people and integrity in everything we do.
               </p>
             </div>
 

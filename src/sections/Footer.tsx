@@ -38,17 +38,21 @@ export const Footer: React.FC<FooterProps> = ({ onOpenCatalogue, onOpenPrivacy }
             </div>
           </div>
           
-          <p className="text-xs text-slate-300 font-light leading-relaxed max-w-sm">
-            Sri Lanka’s premier manufacturer of Spring, Natural Rubberized Coir, and High-Resilience Foam Mattresses. In partnership with Canadian Springwall, delivering handcrafted ergonomic comfort and restorative sleep.
+          <p className="text-xs text-slate-300 font-light leading-relaxed max-w-md">
+            Sri Lanka’s only manufacturer offering Rubberised Coir, Spring, and Foam mattresses under one roof — crafted for homes, hotels, hospitals, and institutions, with custom designs to your specifications.
+          </p>
+
+          <p className="text-[11px] text-slate-400 font-light leading-relaxed max-w-md">
+            Brought to you by <strong className="text-slate-200 font-medium">Hayleys Fibre</strong>, a subsidiary of <strong className="text-slate-200 font-medium">Hayleys PLC</strong> — a blue-chip Sri Lankan conglomerate with a heritage since 1878 across 17 sectors.
           </p>
 
           <div className="flex items-center gap-2 text-slate-300 text-xs font-medium">
-            <ShieldCheck className="w-4 h-4 text-emerald-400" />
-            <span>ISO 9001 & 14001 Certified Manufacturing Standards</span>
+            <ShieldCheck className="w-4 h-4 text-emerald-400 shrink-0" />
+            <span>ISO 9001:2015 &amp; GOLS Certified Production Plant</span>
           </div>
 
           <div className="flex flex-wrap gap-2 pt-1">
-            {['10-Year Warranty', 'Canadian Springwall License', '100% Natural Coir', 'OEKO-TEX Fabric'].map(badge => (
+            {['ISO 9001:2015 Certified', 'GOLS Organic Latex', 'Coir, Spring & Foam', 'Custom Designs'].map(badge => (
               <span key={badge} className="px-2.5 py-1 rounded-lg bg-white/10 backdrop-blur-sm border border-white/15 text-[10px] font-medium text-slate-200">
                 ✓ {badge}
               </span>
@@ -62,17 +66,45 @@ export const Footer: React.FC<FooterProps> = ({ onOpenCatalogue, onOpenPrivacy }
             <MapPin className="w-4 h-4 text-[#4A90E2]" /> Hayleys Showroom Network
           </h5>
           <div className="space-y-3 text-xs text-slate-300 font-light">
-            <div className="p-3 rounded-2xl bg-white/5 backdrop-blur-sm border border-white/10 space-y-1 hover:border-[#4A90E2]/40 transition-colors">
-              <strong className="text-white block font-semibold">Colombo Flagship Showroom</strong>
-              <span>No. 400, Deans Rd, Colombo 10</span>
+            <div className="p-3.5 rounded-2xl bg-white/5 backdrop-blur-sm border border-white/10 space-y-2 hover:border-[#4A90E2]/40 transition-colors">
+              <div>
+                <strong className="text-white block font-semibold">Showroom Galle</strong>
+                <span>136 Abdul Wahab Mawatha, Magalle, Galle</span>
+              </div>
+              <div className="pt-2 border-t border-white/10 space-y-1 text-[11px]">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-slate-200 font-medium">Madushi Liyanaarachchi</span>
+                  <a href="tel:+94743743010" className="text-[#4A90E2] hover:text-white transition-colors whitespace-nowrap">
+                    +94 74 374 3010
+                  </a>
+                </div>
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-slate-200 font-medium">Dhilan Gunathileke</span>
+                  <a href="tel:+94760317527" className="text-[#4A90E2] hover:text-white transition-colors whitespace-nowrap">
+                    +94 76 031 7527
+                  </a>
+                </div>
+              </div>
             </div>
-            <div className="p-3 rounded-2xl bg-white/5 backdrop-blur-sm border border-white/10 space-y-1 hover:border-[#4A90E2]/40 transition-colors">
-              <strong className="text-white block font-semibold">Ekala Showroom & Factory</strong>
-              <span>131 Minuwangoda Road, Ekala</span>
-            </div>
-            <div className="p-3 rounded-2xl bg-white/5 backdrop-blur-sm border border-white/10 space-y-1 hover:border-[#4A90E2]/40 transition-colors">
-              <strong className="text-white block font-semibold">Galle Regional Showroom</strong>
-              <span>136 Abdul Wahab Mawatha, Magalle, Galle</span>
+            <div className="p-3.5 rounded-2xl bg-white/5 backdrop-blur-sm border border-white/10 space-y-2 hover:border-[#4A90E2]/40 transition-colors">
+              <div>
+                <strong className="text-white block font-semibold">Showroom Katana</strong>
+                <span>B28, Divulapitiya Road, Dissagewatta, Katana</span>
+              </div>
+              <div className="pt-2 border-t border-white/10 space-y-1 text-[11px]">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-slate-200 font-medium">Praveen Chandrasekaran</span>
+                  <a href="tel:+94743188257" className="text-[#4A90E2] hover:text-white transition-colors whitespace-nowrap">
+                    +94 74 318 8257
+                  </a>
+                </div>
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-slate-200 font-medium">Shenal Perera</span>
+                  <a href="tel:+94762342695" className="text-[#4A90E2] hover:text-white transition-colors whitespace-nowrap">
+                    +94 76 234 2695
+                  </a>
+                </div>
+              </div>
             </div>
           </div>
         </div>
@@ -83,11 +115,15 @@ export const Footer: React.FC<FooterProps> = ({ onOpenCatalogue, onOpenPrivacy }
           <ul className="space-y-2.5 text-xs font-light text-slate-300">
             <li className="flex items-center gap-2">
               <Phone className="w-3.5 h-3.5 text-[#4A90E2] shrink-0" />
-              <span>Hotline: +94 76 0231209</span>
+              <a href="tel:+94773295032" className="hover:text-white transition-colors">
+                Hotline: +94 77 329 5032
+              </a>
             </li>
             <li className="flex items-center gap-2">
               <Mail className="w-3.5 h-3.5 text-slate-400 shrink-0" />
-              <span className="truncate">mattress.shop@hayleysfibre.com</span>
+              <a href="mailto:mattress.shop@hayleysfibre.com" className="truncate hover:text-white transition-colors">
+                mattress.shop@hayleysfibre.com
+              </a>
             </li>
           </ul>
 
